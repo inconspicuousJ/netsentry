@@ -41,6 +41,7 @@ It is deliberately small, careful and honest:
 14. [Known limitations](#known-limitations)
 15. [Future improvements](#future-improvements)
 16. [Learning outcomes](#learning-outcomes)
+17. [How this was built](#how-this-was-built)
 
 Further reading: [docs/NETWORKING.md](docs/NETWORKING.md) (the networking concepts used),
 [docs/DETECTIONS.md](docs/DETECTIONS.md) (every rule in detail),
@@ -196,7 +197,7 @@ captures traffic.
 
 | Component | Purpose |
 |---|---|
-| Python 3.11+ | Language (tested with Python 3.13). |
+| Python 3.11+ | Language (tested with Python 3.13 on Linux and Python 3.15 on Windows). |
 | [Scapy](https://scapy.net) 2.8+ | Reading capture files and decoding protocol headers. |
 | [Rich](https://github.com/Textualize/rich) | Terminal tables, panels and colour. |
 | `argparse` | Command-line interface. |
@@ -207,8 +208,9 @@ captures traffic.
 
 ## Installation (Windows PowerShell)
 
-> These steps use standard Python tooling. The project was developed and tested on Linux; if a
-> step behaves differently on your Windows machine, see [Troubleshooting](#troubleshooting).
+> These steps have been tested on Windows with Python 3.15: the full test suite passed (203
+> passed, 2 skipped; the skipped tests check Linux/macOS-only file features). If a step behaves
+> differently on your machine, see [Troubleshooting](#troubleshooting).
 
 1. Install Python 3.11 or newer from <https://www.python.org/downloads/> and tick
    **"Add python.exe to PATH"**. Check it in a new PowerShell window:
@@ -411,6 +413,10 @@ python -m pytest -q tests\test_detectors.py
 python -m pytest -k dns     # tests whose name contains "dns"
 ```
 
+On Linux and macOS all 205 tests run. On Windows, 2 are skipped by design because they check
+Linux/macOS-only features (file permission bits and symbolic links), so expect
+`203 passed, 2 skipped`.
+
 The tests generate deterministic synthetic packets with Scapy, write real PCAP/PCAPNG files
 to a temporary folder and run the full pipeline. They need no internet access and no external
 capture files. They cover:
@@ -520,6 +526,9 @@ See [SECURITY.md](SECURITY.md) for the threat model and how to report a vulnerab
 |---|---|
 | `py` / `python` is not recognised | Reinstall Python with "Add python.exe to PATH", then open a new terminal. |
 | `Activate.ps1 cannot be loaded because running scripts is disabled` | Run `Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass` in that window, then activate again. |
+| `The module '..venv' could not be loaded` | A typo: the command is `.\.venv\Scripts\Activate.ps1` (dot, backslash, dot venv). |
+| `fatal: destination path 'netsentry' already exists` | You already downloaded it. Run `cd netsentry`, then `git pull` to update it. |
+| `No module named pytestgit` (or two commands joined together) | Two pasted commands ran into each other. Press Enter after each command. |
 | `ModuleNotFoundError: No module named 'scapy'` | The virtual environment is not active, or dependencies are not installed: activate it and run `python -m pip install -r requirements.txt`. |
 | `... is not a supported capture: it does not start with a PCAP or PCAPNG signature` | The file is not a capture (e.g. a text export or `.etl` file). In Wireshark use *File → Save As* and choose pcap or pcapng. |
 | `... is empty (0 bytes)` | The capture tool was stopped before writing anything. |
@@ -548,8 +557,8 @@ See [SECURITY.md](SECURITY.md) for the threat model and how to report a vulnerab
 - **One DNS question per message** is recorded (real queries virtually always have one).
 - **Speed.** Pure-Python decoding is far slower than Wireshark/Zeek; large captures take minutes.
 - **Single file.** Each run analyses one capture; there is no correlation across files.
-- Developed and tested on Linux with Python 3.13. Windows and macOS should work (only
-  portable standard-library features are used) but have not been verified by the author yet.
+- Tested on Linux (Python 3.13) and Windows (Python 3.15). macOS should work (only portable
+  standard-library features are used) but has not been tested yet.
 
 ## Future improvements
 
@@ -579,6 +588,17 @@ uses every day:
 - **Software engineering:** modular design, streaming data processing, typed Python,
   structured output schemas, exit codes, and a test suite that uses generated fixtures,
   boundary values and mutation-style checks to prove the tests can fail.
+
+---
+
+## How this was built
+
+I built NetSentry with the help of an AI coding assistant (Claude Code). I wrote the
+requirements: offline only, metadata only, explainable findings, careful false-positive control,
+safe handling of hostile captures. I then reviewed, ran and tested the result, and I am working
+through every module so that I can explain and extend it myself. The project was also tested
+independently by a friend on a separate Windows PC, which is where the Windows results above come
+from.
 
 ---
 
