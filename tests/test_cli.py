@@ -55,6 +55,7 @@ def test_info_lists_rules_and_exit_codes(capsys):
     assert main(["info"]) == ExitCode.OK
     out = capsys.readouterr().out
     assert "NS-SCAN-001" in out and "NS-CLEAR-001" in out and "Exit codes" in out
+    assert "NetSentry" in out
 
 
 def test_default_config_template_round_trips(capsys, tmp_path):

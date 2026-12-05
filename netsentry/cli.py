@@ -33,7 +33,14 @@ from . import TOOL_NAME, __version__
 from .config import ConfigError, DetectionConfig, load_config
 from .detectors import RULES, run_detections, validate_rule_ids
 from .models import Severity
-from .reporting import DEFAULT_TOP, build_report, render_json, render_terminal, render_text
+from .reporting import (
+    DEFAULT_TOP,
+    build_report,
+    render_banner,
+    render_json,
+    render_terminal,
+    render_text,
+)
 from .utils import ReportWriteError, sanitize_text, write_report_file
 
 _SPINNER_MIN_BYTES = 5 * 1024 * 1024  # do not animate for small files
@@ -345,7 +352,8 @@ def _run_info(args: argparse.Namespace) -> int:
         return ExitCode.OK
 
     console = Console(highlight=False, emoji=False)
-    console.print(Text(f"{TOOL_NAME} {__version__}", style="bold"))
+    render_banner(console, __version__)
+    console.print()
     console.print(
         "Offline analysis of existing PCAP and PCAPNG captures (optionally gzip-compressed). "
         "NetSentry summarises traffic and applies explainable detection rules; findings are "
