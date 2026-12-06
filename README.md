@@ -92,10 +92,14 @@ The commands below run on synthetic captures produced by `samples/generate_sampl
 ```text
 > python main.py analyze samples/port_scan.pcap --threshold medium
 
-╭────────────────────────────────────────────────────────────────╮
-│ NetSentry 0.1.0  offline network traffic analysis              │
-│ Findings are leads for investigation, not proof of compromise. │
-╰────────────────────────────────────────────────────────────────╯
+███╗   ██╗███████╗████████╗███████╗███████╗███╗   ██╗████████╗██████╗ ██╗   ██╗
+████╗  ██║██╔════╝╚══██╔══╝██╔════╝██╔════╝████╗  ██║╚══██╔══╝██╔══██╗╚██╗ ██╔╝
+██╔██╗ ██║█████╗     ██║   ███████╗█████╗  ██╔██╗ ██║   ██║   ██████╔╝ ╚████╔╝
+██║╚██╗██║██╔══╝     ██║   ╚════██║██╔══╝  ██║╚██╗██║   ██║   ██╔══██╗  ╚██╔╝
+██║ ╚████║███████╗   ██║   ███████║███████╗██║ ╚████║   ██║   ██║  ██║   ██║
+╚═╝  ╚═══╝╚══════╝   ╚═╝   ╚══════╝╚══════╝╚═╝  ╚═══╝   ╚═╝   ╚═╝  ╚═╝   ╚═╝
+NetSentry 0.1.0  ·  offline network traffic analysis
+Findings are leads for investigation, not proof of compromise.
 
 Capture ────────────────────────────────────────────────────────────────────────
 File          port_scan.pcap
@@ -113,6 +117,91 @@ Unique        12 sources, 12 destinations, 328 destination ports
 Processing  946 frames read, 946 decoded
 
 ...  (protocol, top-talker and TCP sections omitted here)
+
+Findings are leads for investigation, not proof of compromise.
+
+Capture ────────────────────────────────────────────────────────────────────────
+File          port_scan.pcap
+Size          121.0 KiB
+SHA-256       2a48d95a6f68f6896afad31fd8b7c5c4331429337274546ddb8a9c93f20f1d66
+Format        PCAP
+Link types    Ethernet (946)
+First packet  2025-01-01T10:00:00Z
+Last packet   2025-01-01T10:02:05.01Z
+Duration      2 min 05.0 s
+Packets       946 (946 IP)
+Data on wire  106.2 KiB
+Packet rate   7.6 packets/s
+Unique        12 sources, 12 destinations, 328 destination ports
+Processing  946 frames read, 946 decoded
+
+Protocol distribution ──────────────────────────────────────────────────────────
+Layer         Protocol   Packets    Share   Identified by
+─────────────────────────────────────────────────────────────────────────
+Network       IPv4           946   100.0%   decoded header
+Transport     TCP            818    86.5%   decoded header
+Transport     UDP            128    13.5%   decoded header
+Application   DNS            122    12.9%   DNS message decoded (port 53)
+Shares: network layer of all packets; transport and application of IP packets.
+
+Top talkers ────────────────────────────────────────────────────────────────────
+Source address   Packets
+────────────────────────
+192.0.2.23           160
+192.0.2.15           148
+203.0.113.66         106
+192.0.2.80           102
+198.51.100.21         84
+198.51.100.11         78
+192.0.2.53            61
+198.51.100.10         54
+198.51.100.30         54
+198.51.100.12         48
+Destination address   Packets
+─────────────────────────────
+192.0.2.23                224
+192.0.2.15                206
+192.0.2.80                106
+203.0.113.66              102
+192.0.2.53                 61
+198.51.100.21              56
+198.51.100.11              52
+198.51.100.10              36
+198.51.100.30              36
+198.51.100.12              32
+Destination port   Packets   Flows started   Commonly used for (hint only)
+──────────────────────────────────────────────────────────────────────────
+TCP/443                244              61   HTTPS
+UDP/53                  61              61   DNS
+TCP/49154                6               0
+TCP/49156                6               0
+TCP/49158                6               0
+TCP/49160                6               0
+TCP/49162                6               0
+TCP/49164                6               0
+TCP/49166                6               0
+TCP/49168                6               0
+'Flows started' of 0 usually means the port is a client's temporary port
+receiving replies.
+
+TCP ────────────────────────────────────────────────────────────────────────────
+Packets              818
+Flags seen           SYN 224, ACK 657, FIN 126, RST 98, PSH 307
+Connection attempts  161 (accepted 63, refused 98, no reply observed 0); 0
+                     retransmitted SYNs not counted as new attempts
+
+DNS ────────────────────────────────────────────────────────────────────────────
+Messages        122 total: queries 61, responses 61, over TCP 0, unique names 6
+Query types     A 61
+Response codes  NOERROR 61
+Queried name (escaped)   Queries
+────────────────────────────────
+docs.example.org              14
+news.example.org              13
+static.example.net             9
+www.example.com                9
+cdn.example.net                8
+mail.example.com               8
 
 Findings ───────────────────────────────────────────────────────────────────────
 HIGH 0   MEDIUM 1   LOW 0   INFO 0

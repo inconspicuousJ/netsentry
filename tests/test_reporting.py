@@ -187,3 +187,20 @@ def test_empty_capture_report(report_for):
     assert "No findings at or above the threshold" in text
     assert "contains no packets" in text
     json.loads(render_json(report))
+
+
+def test_banner_on_wide_terminals_and_compact_header_on_narrow_ones():
+    from io import StringIO
+
+    from rich.console import Console
+
+    from netsentry.reporting import BANNER, BANNER_WIDTH, render_banner
+
+    assert {len(line) for line in BANNER} == {BANNER_WIDTH}
+    for width, expect_logo in ((BANNER_WIDTH, True), (BANNER_WIDTH - 1, False)):
+        buffer = StringIO()
+        render_banner(Console(file=buffer, width=width, color_system=None), "9.9.9")
+        output = buffer.getvalue()
+        assert ("███╗" in output) is expect_logo
+        assert "NetSentry 9.9.9" in output  # the name is always readable as text
+        assert max(len(line) for line in output.splitlines()) <= width

@@ -351,6 +351,34 @@ def _share(value: float | None) -> Text:
     return Text("-" if value is None else f"{value * 100:.1f}%")
 
 
+# "NETSENTRY" in the ANSI Shadow figlet style: 79 columns wide, 6 lines tall.
+BANNER = (
+    "███╗   ██╗███████╗████████╗███████╗███████╗███╗   ██╗████████╗██████╗ ██╗   ██╗",
+    "████╗  ██║██╔════╝╚══██╔══╝██╔════╝██╔════╝████╗  ██║╚══██╔══╝██╔══██╗╚██╗ ██╔╝",
+    "██╔██╗ ██║█████╗     ██║   ███████╗█████╗  ██╔██╗ ██║   ██║   ██████╔╝ ╚████╔╝ ",
+    "██║╚██╗██║██╔══╝     ██║   ╚════██║██╔══╝  ██║╚██╗██║   ██║   ██╔══██╗  ╚██╔╝  ",
+    "██║ ╚████║███████╗   ██║   ███████║███████╗██║ ╚████║   ██║   ██║  ██║   ██║   ",
+    "╚═╝  ╚═══╝╚══════╝   ╚═╝   ╚══════╝╚══════╝╚═╝  ╚═══╝   ╚═╝   ╚═╝  ╚═╝   ╚═╝   ",
+)
+BANNER_WIDTH = max(len(line) for line in BANNER)
+_BANNER_GRADIENT = ("bright_cyan", "cyan", "deep_sky_blue1", "dodger_blue1", "dodger_blue2", "blue")
+
+
+def render_banner(console: Console, version: str) -> None:
+    """Print the NetSentry logo, falling back to a compact header on narrow terminals."""
+    tagline = Text.assemble(
+        (f"{TOOL_NAME} {version}", "bold"),
+        "  ·  offline network traffic analysis\n",
+        ("Findings are leads for investigation, not proof of compromise.", "dim"),
+    )
+    if console.width < BANNER_WIDTH:
+        console.print(Panel(tagline, box=box.ROUNDED, expand=False))
+        return
+    for line, style in zip(BANNER, _BANNER_GRADIENT, strict=True):
+        console.print(Text(line.rstrip(), style=f"bold {style}"))
+    console.print(tagline)
+
+
 def render_terminal(console: Console, report: dict[str, Any], *, verbose: bool = False) -> None:
     """Print the report with restrained Rich styling.
 
@@ -358,17 +386,7 @@ def render_terminal(console: Console, report: dict[str, Any], *, verbose: bool =
     readable without colour (for example when saved to a file or with NO_COLOR).
     """
     capture, summary = report["capture"], report["summary"]
-    console.print(
-        Panel(
-            Text.assemble(
-                (f"{report['tool']['name']} {report['tool']['version']}", "bold"),
-                "  offline network traffic analysis\n",
-                ("Findings are leads for investigation, not proof of compromise.", "dim"),
-            ),
-            box=box.ROUNDED,
-            expand=False,
-        )
-    )
+    render_banner(console, report["tool"]["version"])
 
     _section(console, "Capture")
     overview = Table.grid(padding=(0, 2))
