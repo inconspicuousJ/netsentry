@@ -1,5 +1,7 @@
 # NetSentry
 
+[![tests](https://github.com/inconspicuousJ/netsentry/actions/workflows/tests.yml/badge.svg)](https://github.com/inconspicuousJ/netsentry/actions/workflows/tests.yml)
+
 **Offline network traffic analyser and defensive threat-detection toolkit for PCAP/PCAPNG files.**
 
 NetSentry reads a packet capture you already have, summarises what is in it (protocols, top
@@ -23,25 +25,52 @@ It is deliberately small, careful and honest:
 
 ---
 
+## Screenshots
+
+NetSentry analysing the synthetic `samples/port_scan.pcap` capture.
+
+**Capture summary.** File details, SHA-256 hash, time range and packet counts.
+
+![Capture summary](docs/images/01-capture-summary.png)
+
+**Protocols and top talkers.** Which protocols were decoded and which addresses sent the most packets.
+
+![Protocol distribution and top talkers](docs/images/02-protocols-top-talkers.png)
+
+**Destination ports and TCP behaviour.** Ports that started flows, TCP flag counts and accepted vs refused connection attempts.
+
+![Destination ports and TCP statistics](docs/images/03-ports-tcp.png)
+
+**DNS.** Queries, responses, record types and the names looked up.
+
+![DNS statistics](docs/images/04-dns.png)
+
+**A finding.** The port-scan rule (NS-SCAN-001) fires because one source contacted 100 distinct ports on one host within 60 seconds (threshold: 20). The finding shows its evidence, a next step and its limitations.
+
+![Port scan finding](docs/images/05-port-scan-finding.png)
+
+---
+
 ## Contents
 
-1. [Features](#features)
-2. [Sample output](#sample-output)
-3. [Supported capture formats](#supported-capture-formats)
-4. [Technology stack](#technology-stack)
-5. [Installation (Windows PowerShell)](#installation-windows-powershell)
-6. [Installation (macOS / Linux)](#installation-macos--linux)
-7. [Usage](#usage)
-8. [JSON reports](#json-reports)
-9. [Running the tests](#running-the-tests)
-10. [Detection rules](#detection-rules)
-11. [Example findings and their limitations](#example-findings-and-their-limitations)
-12. [Privacy and safety](#privacy-and-safety)
-13. [Troubleshooting](#troubleshooting)
-14. [Known limitations](#known-limitations)
-15. [Future improvements](#future-improvements)
-16. [Learning outcomes](#learning-outcomes)
-17. [How this was built](#how-this-was-built)
+1. [Screenshots](#screenshots)
+2. [Features](#features)
+3. [Sample output](#sample-output)
+4. [Supported capture formats](#supported-capture-formats)
+5. [Technology stack](#technology-stack)
+6. [Installation (Windows PowerShell)](#installation-windows-powershell)
+7. [Installation (macOS / Linux)](#installation-macos--linux)
+8. [Usage](#usage)
+9. [JSON reports](#json-reports)
+10. [Running the tests](#running-the-tests)
+11. [Detection rules](#detection-rules)
+12. [Example findings and their limitations](#example-findings-and-their-limitations)
+13. [Privacy and safety](#privacy-and-safety)
+14. [Troubleshooting](#troubleshooting)
+15. [Known limitations](#known-limitations)
+16. [Future improvements](#future-improvements)
+17. [Learning outcomes](#learning-outcomes)
+18. [How this was built](#how-this-was-built)
 
 Further reading: [docs/NETWORKING.md](docs/NETWORKING.md) (the networking concepts used),
 [docs/DETECTIONS.md](docs/DETECTIONS.md) (every rule in detail),
@@ -502,9 +531,12 @@ python -m pytest -q tests\test_detectors.py
 python -m pytest -k dns     # tests whose name contains "dns"
 ```
 
-On Linux and macOS all 205 tests run. On Windows, 2 are skipped by design because they check
+On Linux and macOS all 206 tests run. On Windows, 2 are skipped by design because they check
 Linux/macOS-only features (file permission bits and symbolic links), so expect
-`203 passed, 2 skipped`.
+`204 passed, 2 skipped`.
+
+Every push and pull request also runs the linter and the full suite on GitHub Actions
+(Ubuntu and Windows, Python 3.11 to 3.13); see the badge at the top of this page.
 
 The tests generate deterministic synthetic packets with Scapy, write real PCAP/PCAPNG files
 to a temporary folder and run the full pipeline. They need no internet access and no external
